@@ -1,0 +1,19 @@
+# Sistem & editor
+.DS_Store
+.vscode/
+.idea/
+*.log
+
+# Node
+node_modules/
+
+# Pengaturan Claude Code pribadi (agent di .claude/agents tetap ikut)
+.claude/settings.local.json
+
+# File kerja pribadi di root proyek (bukan bagian aplikasi)
+/*.csv
+/*.xlsx
+/*.xls
+/*.pdf
+/*.docx
+/.~*

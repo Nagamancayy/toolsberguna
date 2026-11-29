@@ -1,0 +1,72 @@
+/* ================= Tool di browser: Kompres Foto & QR Code ================= */
+
+/* Tombol segmen (pilihan target, jenis isi QR) */
+.seg { display: flex; flex-wrap: wrap; border: 1px solid var(--ink); border-radius: var(--r); overflow: hidden; width: fit-content; max-width: 100%; }
+.seg button {
+  min-height: 40px; padding: 0 14px; cursor: pointer;
+  font: 500 13px var(--mono); color: var(--ink); background: var(--sheet-hi);
+  border: 0; border-right: 1px solid var(--rule-2);
+}
+.seg button:last-child { border-right: 0; }
+.seg button:hover { background: var(--paper); }
+.seg button[aria-checked="true"], .seg button[aria-selected="true"] { background: var(--ink); color: var(--sheet-hi); }
+.seg button:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
+#qr-kinds { margin-bottom: 16px; }
+
+.settings .field + .params, .ph-params { margin-top: 14px; }
+.field textarea {
+  width: 100%; resize: vertical; min-height: 88px; padding: 10px 12px;
+  font: 500 15px/1.45 var(--sans); color: var(--ink);
+  background: var(--sheet-hi); border: 1px solid var(--field); border-radius: var(--r);
+}
+.field textarea:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-color: var(--ink); }
+.field input[type="color"] { padding: 4px; height: 44px; cursor: pointer; }
+.qr-form .field + .field, .qr-form .params + .field { margin-top: 12px; }
+
+/* Pratinjau foto asli */
+#ph-in { margin-top: 0; }
+#ph-in img { max-height: 320px; }
+
+/* Pembanding sebelum / sesudah */
+.compare {
+  --pos: 50%;
+  position: relative; overflow: hidden; user-select: none;
+  border: 1px solid var(--ink); border-radius: var(--r-2);
+  background-color: var(--paper-2);
+  background-image: conic-gradient(rgba(23, 22, 20, .06) 25%, transparent 0 50%, rgba(23, 22, 20, .06) 0 75%, transparent 0);
+  background-size: 16px 16px;
+}
+.compare img { display: block; width: 100%; max-height: 460px; object-fit: contain; }
+.compare-before { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+.compare-before img { width: 100%; height: 100%; max-height: none; }
+.compare-line { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: var(--signal); pointer-events: none; }
+.compare-line::after {
+  content: "‹ ›"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  font: 600 13px var(--mono); color: var(--ink); background: var(--signal); border: 2px solid var(--ink);
+}
+.compare-range {
+  position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize;
+}
+.compare-range:focus-visible ~ .compare-line, .compare:focus-within .compare-line { box-shadow: 0 0 0 2px var(--ink); }
+.compare-tag {
+  position: absolute; top: 10px; padding: 3px 7px; pointer-events: none;
+  font: 600 10.5px var(--mono); letter-spacing: .08em; text-transform: uppercase;
+  color: var(--sheet-hi); background: var(--ink); border-radius: 2px;
+}
+.compare-tag.left { left: 10px; }
+.compare-tag.right { right: 10px; }
+#ph-out .out-actions { margin-top: 14px; }
+
+/* QR */
+.qr-canvas {
+  display: grid; place-items: center; padding: 22px;
+  background: var(--sheet-hi); border: 1px solid var(--ink); border-radius: var(--r-2);
+}
+.qr-canvas svg { width: min(100%, 340px); height: auto; display: block; image-rendering: pixelated; }
+.qr-payload {
+  margin: 10px 0 0; padding: 8px 10px; max-height: 5.4em; overflow: auto;
+  font: 500 12px/1.5 var(--mono); color: var(--ink-2); word-break: break-all;
+  background: var(--paper-2); border-radius: var(--r);
+}
+button.download { cursor: pointer; }

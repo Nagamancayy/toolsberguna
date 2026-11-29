@@ -1,0 +1,155 @@
+/* ================= Kalkulator Grafik ================= */
+
+/* Dock kategori menutupi bidang grafik yang bisa digeser */
+body[data-view="graph"] .dock { display: none; }
+
+.gx-grid {
+  display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 1fr); gap: 16px; align-items: start;
+}
+.gx-panel { padding: 16px 16px 18px; }
+.gx-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.gx-title { display: flex; align-items: center; gap: 10px; margin: 0; font: 650 18px/1.1 var(--sans); font-stretch: 85%; }
+.gx-bar-actions { display: flex; gap: 6px; }
+
+/* Papan simbol kecil */
+.gx-keys { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
+.gx-key {
+  min-width: 34px; height: 30px; padding: 0 7px; cursor: pointer;
+  font: 500 13px var(--mono); color: var(--ink);
+  background: var(--sheet-hi); border: 1px solid var(--rule-2); border-radius: 2px;
+}
+.gx-key:hover { border-color: var(--ink); }
+.gx-key:active { background: var(--paper-2); }
+.gx-key:focus-visible { outline: 2px solid var(--signal); outline-offset: 1px; }
+
+/* Daftar ekspresi */
+.gx-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--ink); border-radius: var(--r-2); background: var(--sheet-hi); counter-reset: gx; }
+.gx-row {
+  --c: var(--ink);
+  position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) 30px; align-items: start;
+  border-bottom: 1px solid var(--rule); counter-increment: gx;
+}
+.gx-row:last-child { border-bottom: 0; }
+.gx-row::before {
+  content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: transparent;
+}
+.gx-row.is-sel::before { background: var(--c); }
+.gx-row.is-sel { background: #fffefb; }
+
+.gx-swatch {
+  display: grid; place-items: center; width: 34px; height: 44px; padding: 0; cursor: pointer;
+  background: transparent; border: 0;
+}
+.gx-swatch span {
+  width: 15px; height: 15px; border-radius: 50%;
+  background: var(--c); border: 2px solid var(--c);
+  transition: background-color .15s;
+}
+.gx-row.is-hidden .gx-swatch span { background: transparent; }
+.gx-row[data-kind="empty"] .gx-swatch span,
+.gx-row[data-kind="param"] .gx-swatch span,
+.gx-row[data-kind="value"] .gx-swatch span { border-style: dotted; background: transparent; }
+.gx-row.has-err .gx-swatch span { border-color: var(--danger); background: transparent; }
+.gx-swatch:focus-visible { outline: 2px solid var(--signal); outline-offset: -4px; }
+
+.gx-main { min-width: 0; padding: 0 0 0 0; }
+.gx-input {
+  width: 100%; height: 44px; padding: 0 6px; margin: 0;
+  font: 500 15.5px var(--mono); color: var(--ink); letter-spacing: -0.01em;
+  background: transparent; border: 0; border-radius: 0;
+}
+.gx-input::placeholder { color: #9c968a; font-size: 13px; }
+.gx-input:focus { outline: none; }
+.gx-row:focus-within { background: #fffefb; }
+.gx-row.is-hidden .gx-input { color: var(--muted); }
+
+.gx-del {
+  display: grid; place-items: center; width: 30px; height: 44px; padding: 0; cursor: pointer;
+  color: var(--muted); background: transparent; border: 0; opacity: .55;
+}
+.gx-row:hover .gx-del, .gx-row:focus-within .gx-del { opacity: 1; }
+.gx-del:hover { color: var(--danger); }
+.gx-del:focus-visible { outline: 2px solid var(--signal); outline-offset: -4px; opacity: 1; }
+
+.gx-extra:empty { display: none; }
+.gx-extra { padding: 0 6px 10px; }
+.gx-val { display: block; text-align: right; font: 600 14px var(--mono); color: var(--ink-2); }
+.gx-err { margin: 0; font: 500 12px/1.45 var(--mono); color: var(--danger); }
+.gx-suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 7px; }
+.gx-suggest span { font: 500 11.5px var(--mono); color: var(--ink-2); }
+.gx-suggest .chip { padding: 4px 9px; }
+
+/* Slider parameter */
+.gx-slider { display: grid; grid-template-columns: 28px 46px minmax(0, 1fr) 46px; align-items: center; gap: 6px; }
+.gx-play {
+  position: relative; width: 28px; height: 28px; padding: 0; cursor: pointer;
+  border: 1px solid var(--ink); border-radius: 50%; background: var(--sheet-hi);
+}
+.gx-play::before {
+  content: ""; position: absolute; left: 10px; top: 8px;
+  border-style: solid; border-width: 5.5px 0 5.5px 8px; border-color: transparent transparent transparent var(--ink);
+}
+.gx-play.on { background: var(--ink); }
+.gx-play.on::before { left: 9px; top: 8.5px; width: 3px; height: 10px; border: 0; background: var(--sheet-hi); box-shadow: 5px 0 0 var(--sheet-hi); }
+.gx-play:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.gx-lim {
+  width: 100%; height: 26px; padding: 0 4px; text-align: center;
+  font: 500 11.5px var(--mono); color: var(--ink-2);
+  background: var(--paper); border: 1px solid var(--rule); border-radius: 2px;
+}
+.gx-lim:focus { outline: 2px solid var(--ink); outline-offset: 0; border-color: var(--ink); }
+.gx-range { width: 100%; margin: 0; accent-color: var(--c); cursor: pointer; }
+.gx-trange { display: flex; align-items: center; gap: 8px; font: 500 12px var(--mono); color: var(--ink-2); }
+.gx-trange .gx-lim { width: 64px; }
+
+.gx-examples { margin-top: 16px; border-top-color: var(--rule); }
+.gx-help { margin-top: 14px; border-top: 1px solid var(--rule); padding-top: 10px; }
+.gx-help summary { cursor: pointer; font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.gx-help dl { margin: 10px 0 0; display: grid; gap: 8px; }
+.gx-help dl div { display: grid; gap: 2px; }
+.gx-help dt { font: 600 13px var(--mono); color: var(--ink); }
+.gx-help dd { margin: 0; font-size: 13.5px; color: var(--ink-2); }
+.gx-help code { font: 500 12.5px var(--mono); background: var(--paper-2); padding: 1px 4px; border-radius: 2px; }
+
+/* Bidang grafik */
+.gx-stage {
+  position: sticky; top: 72px;
+  height: clamp(420px, calc(100vh - 120px), 900px);
+  border: 1px solid var(--ink); border-radius: var(--r-2); overflow: hidden;
+  background: #faf9f5;
+}
+.gx-stage canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.gx-stage canvas.dragging { cursor: grabbing; }
+.gx-zoom {
+  position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column;
+  border: 1px solid var(--ink); border-radius: var(--r); overflow: hidden; background: var(--sheet-hi);
+}
+.gx-zoom button {
+  display: grid; place-items: center; width: 38px; height: 38px; padding: 0; cursor: pointer;
+  font: 500 19px/1 var(--mono); color: var(--ink); background: transparent;
+  border: 0; border-bottom: 1px solid var(--rule-2);
+}
+.gx-zoom button:last-child { border-bottom: 0; }
+.gx-zoom button:hover { background: var(--paper); }
+.gx-zoom button:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
+.gx-zoom .gx-png { font-size: 10.5px; font-weight: 600; letter-spacing: .04em; }
+.gx-hint {
+  position: absolute; left: 12px; bottom: 10px; margin: 0; padding: 4px 8px; pointer-events: none;
+  font: 500 11px var(--mono); color: var(--ink-2);
+  background: rgba(250, 249, 245, .88); border: 1px solid var(--rule); border-radius: 2px;
+}
+
+.gx-hint-narrow { display: none; }
+
+@media (max-width: 900px) {
+  .gx-grid { grid-template-columns: minmax(0, 1fr); }
+  .gx-stage { order: -1; position: relative; top: 0; height: min(60vh, 520px); min-height: 320px; }
+}
+@media (max-width: 600px) {
+  .gx-hint-wide { display: none; }
+  .gx-hint-narrow { display: inline; }
+}
+@media (pointer: coarse) {
+  .gx-del { opacity: 1; }
+  .gx-key { height: 34px; min-width: 38px; }
+}

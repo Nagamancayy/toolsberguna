@@ -1,0 +1,49 @@
+/* ---------- Pembacaan progres konversi ---------- */
+.progress { display: flex; flex-direction: column; align-items: stretch; gap: 0; border: 1px solid var(--ink); border-radius: var(--r-2); overflow: hidden; background: var(--paper-2); }
+
+.stage {
+  width: 100%; height: 240px; position: relative; overflow: hidden;
+  background-color: var(--paper-2);
+  background-image:
+    linear-gradient(rgba(23, 22, 20, .06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 22, 20, .06) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-position: center;
+}
+.stage canvas { width: 100% !important; height: 100% !important; display: block; }
+
+.readout {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 4px 18px;
+  padding: 14px 16px 14px; background: var(--sheet); border-top: 1px solid var(--ink);
+}
+.readout > .meta:last-child { grid-column: 2; }
+
+.pct {
+  grid-row: span 2;
+  font: 600 52px/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em; color: var(--ink);
+}
+.pct span { font-size: 22px; color: var(--muted); margin-left: 2px; }
+/* Pergantian tahap: angka berkedip sekali ke warna sinyal */
+.pct.glitch { animation: tick .4s steps(2) 1; }
+@keyframes tick { 0%, 49% { color: var(--signal-ink); } 50%, 100% { color: var(--ink); } }
+
+.meta { font: 500 12.5px var(--mono); color: var(--ink-2); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+#stage-label { color: var(--ink); font: 600 15px var(--sans); }
+.tag {
+  font: 600 10px/1 var(--mono); text-transform: uppercase; letter-spacing: .08em;
+  padding: 4px 6px 3px; border-radius: 2px; border: 1px solid var(--rule-2);
+}
+.tag:empty { display: none; }
+.tag.real { color: var(--ok); border-color: currentColor; }
+.tag.est { color: var(--signal-ink); border-color: currentColor; }
+
+.ghost {
+  margin-top: 12px; font: 600 15px var(--sans); color: var(--ink); cursor: pointer;
+  min-height: 46px; padding: 0 18px; border-radius: var(--r); background: transparent; border: 1px solid var(--ink);
+  transition: background-color .15s;
+}
+.ghost:hover { background: var(--paper); }
+
+.stage-fallback { display: flex; align-items: center; justify-content: center; height: 100%; color: var(--muted); }

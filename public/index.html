@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toolsberguna</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <meta name="theme-color" content="#ece9e2">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..800;1,62..125,400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="progress.css">
+  <link rel="stylesheet" href="pages.css">
+  <link rel="stylesheet" href="client.css">
+  <link rel="stylesheet" href="graph.css">
+</head>
+<body data-view="home">
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div class="veil" aria-hidden="true"></div>
+
+  <header class="menubar">
+    <a class="brand" href="#/" aria-label="Toolsberguna, ke beranda">
+      <svg class="logo" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><rect x="1" y="1" width="26" height="26" rx="3" fill="#171614"/><path d="M7 8h14M7 14h9M7 20h5" stroke="#ece9e2" stroke-width="2.4"/><circle cx="20" cy="20" r="2.6" fill="#ff5a1f"/></svg>
+      <span class="brand-text">toolsberguna</span>
+    </a>
+    <label class="searchbox">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></svg>
+      <span class="sr-only">Cari tool</span>
+      <input id="search" type="search" placeholder="Cari alat, misal: mp3, pdf, potong" autocomplete="off" enterkeyhint="go" aria-describedby="search-help">
+      <span id="search-help" class="sr-only">Enter membuka hasil teratas, Escape mengosongkan pencarian.</span>
+      <kbd aria-hidden="true">/</kbd>
+    </label>
+    <div id="clock" class="clock"></div>
+  </header>
+
+  <main id="top">
+    <!-- ================= BERANDA ================= -->
+    <div id="view-home" class="view">
+      <section class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow" id="eyebrow"><span class="pulse" aria-hidden="true"></span><span id="status">Menghubungkan ke server…</span></div>
+          <h1><span class="h-a">Ubah file</span> <span class="h-b">tanpa mengirimnya</span> <span class="h-c">ke mana pun.</span></h1>
+          <p class="lead">Bengkel kecil untuk audio, video, gambar, dan dokumen. Semua dikerjakan ffmpeg dan LibreOffice di komputer ini, jadi file kamu tidak pernah keluar dari mesin. Plus kalkulator yang menuliskan langkah hitungannya.</p>
+          <div class="cta">
+            <a class="btn btn-primary" href="#tools">Buka daftar alat <span aria-hidden="true">↓</span></a>
+            <button class="btn btn-ghost" id="quick-pick">Pilih file, kami carikan alatnya</button>
+            <input id="quick-file" type="file" hidden>
+          </div>
+          <div id="hero-recent" class="hero-recent" hidden>
+            <span class="chips-label" id="hero-recent-label">Lanjutkan</span>
+            <div id="hero-recent-list" class="chip-row" role="group" aria-labelledby="hero-recent-label"></div>
+          </div>
+          <dl class="stats">
+            <div><dt id="stat-tools">0</dt><dd>Alat siap</dd></div>
+            <div><dt>Tidak ada</dt><dd>Batas ukuran</dd></div>
+            <div><dt id="stat-local">0%</dt><dd>Diproses lokal</dd></div>
+          </dl>
+        </div>
+        <p class="fig-cap" aria-hidden="true"><span>Gb. 1</span> Satu lembar, satu alat. Arahkan kursor ke kartu di bawah untuk menarik lembarnya.</p>
+        <a class="scroll-hint" href="#tools" aria-label="Gulir ke daftar tool"><span>Gulir</span></a>
+      </section>
+
+      <section id="tools" class="tools">
+        <div class="tools-head">
+          <div>
+            <p class="kicker">Daftar alat</p>
+            <h2>Pilih alatnya.</h2>
+            <p id="tools-count" class="muted"></p>
+          </div>
+          <p class="muted drop-tip">Atau seret file ke mana saja di halaman ini, atau tempel dengan <kbd class="mod-key">Ctrl</kbd> <kbd>V</kbd>. Kami cocokkan dengan alat yang bisa membacanya.</p>
+        </div>
+        <div id="recent" class="recent" hidden>
+          <span class="chips-label" id="recent-label">Terakhir dipakai</span>
+          <div id="recent-list" class="chip-row" role="group" aria-labelledby="recent-label"></div>
+        </div>
+        <div id="grid" class="bento"></div>
+        <div id="empty" class="empty" role="status" hidden></div>
+      </section>
+
+      <footer class="foot"><span>toolsberguna</span><span>Berjalan di 127.0.0.1</span><span>Mesin: ffmpeg &amp; LibreOffice</span><span>Tidak ada file yang diunggah ke internet</span></footer>
+    </div>
+
+    <!-- ================= HALAMAN TOOL ================= -->
+    <div id="view-tool" class="view page" hidden>
+      <div class="page-head">
+        <a class="back" href="#/">← Semua tool</a>
+        <div class="page-title">
+          <span class="glyph" id="tp-icon" aria-hidden="true"></span>
+          <div>
+            <p class="kicker" id="tp-cat"></p>
+            <h1 id="tp-name"></h1>
+            <p class="muted" id="tp-desc"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-grid">
+        <section class="panel" id="panel-in">
+          <header class="panel-head">
+            <h2><span class="step-dot">01</span> File asli</h2>
+            <button class="link-btn" id="change-file" hidden>Ganti file</button>
+          </header>
+
+          <label id="drop" class="drop big" tabindex="0">
+            <input id="file" type="file" hidden>
+            <span class="drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M12 16V4 M7 9l5-5 5 5 M4 15v5h16v-5"/></svg></span>
+            <span id="drop-text" class="drop-title">Seret file ke sini atau klik untuk pilih</span>
+            <span id="drop-accept" class="drop-meta"></span>
+          </label>
+
+          <div id="in-preview" class="preview" hidden></div>
+          <div id="in-meta" class="file-meta" hidden></div>
+
+          <div class="settings">
+            <h3 class="settings-title"><span class="step-dot">02</span> Pengaturan</h3>
+            <div class="settings-grid">
+              <label class="field" id="fmt-wrap"><span>Format hasil</span><select id="fmt"></select></label>
+              <div id="params" class="params"></div>
+            </div>
+          </div>
+
+          <button id="go" class="primary wide" disabled><span id="go-label">Konversi</span> <span aria-hidden="true">→</span></button>
+          <p id="go-hint" class="go-hint">Pilih file dulu untuk mulai</p>
+          <div id="msg" class="msg" role="alert" hidden></div>
+        </section>
+
+        <section class="panel" id="panel-out">
+          <header class="panel-head">
+            <h2><span class="step-dot">03</span> Hasil</h2>
+          </header>
+
+          <div id="out-empty" class="out-empty">
+            <div class="orbit" aria-hidden="true"><span></span></div>
+            <b>Hasil akan muncul di sini</b>
+            <span class="muted">Lengkap dengan pratinjau, jadi kamu bisa cek dulu sebelum mengunduh.</span>
+          </div>
+
+          <div id="progress" class="progress" hidden>
+            <div id="stage" class="stage"></div>
+            <div class="readout">
+              <div id="pct" class="pct">0.0<span>%</span></div>
+              <div class="meta">
+                <span id="stage-label" aria-live="polite">Mengunggah</span>
+                <span id="stage-tag" class="tag"></span>
+              </div>
+              <div class="meta"><span id="elapsed">0.0 dtk</span></div>
+            </div>
+          </div>
+
+          <div id="out-preview" class="preview" hidden></div>
+          <div id="out-meta" class="file-meta" hidden></div>
+          <div id="out-actions" class="out-actions" hidden>
+            <a id="download" class="download">Unduh</a>
+            <button id="again" class="ghost">Proses file lain</button>
+          </div>
+          <div id="next-steps" class="next-steps" hidden></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ================= KALKULATOR ================= -->
+    <div id="view-calc" class="view page" hidden data-cat="Alat">
+      <div class="page-head">
+        <a class="back" href="#/">← Semua tool</a>
+        <div class="page-title">
+          <span class="glyph" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M5 3h14v18H5z M8 6h8v3H8z M8 14h3 M9.5 12.5v3 M13 14h3 M8.2 17.2l2.6 2.6 M10.8 17.2l-2.6 2.6 M13 17.6h3 M13 19.4h3"/></svg></span>
+          <div>
+            <p class="kicker">Alat</p>
+            <h1>Kalkulator Pintar</h1>
+            <p class="muted">Tulis soalnya, dapatkan jawaban beserta langkah penyelesaian dan grafiknya.</p>
+          </div>
+        </div>
+      </div>
+
+      <p id="calc-status" class="calc-status" hidden></p>
+
+      <div class="calc-grid">
+        <section class="panel calc-main">
+          <div class="calc-display">
+            <div id="calc-tex" class="calc-tex"><span class="placeholder">Ketik atau tekan tombol untuk menulis soal</span></div>
+            <input id="calc-input" class="calc-input" placeholder="contoh: x^2 - 5x + 6 = 0" autocomplete="off" spellcheck="false" aria-label="Soal matematika">
+          </div>
+          <div class="keypad" id="keypad"></div>
+          <div class="examples">
+            <h3>Coba contoh</h3>
+            <div class="chip-row" id="calc-examples"></div>
+          </div>
+        </section>
+
+        <section class="panel calc-result">
+          <div id="calc-answer" class="answer">
+            <div class="answer-empty">
+              <div class="orbit" aria-hidden="true"><span></span></div>
+              <b>Jawaban akan muncul di sini</b>
+              <span class="muted">Bisa untuk hitungan biasa, pecahan, persamaan linear &amp; kuadrat, sampai analisis fungsi.</span>
+            </div>
+          </div>
+          <div id="calc-steps" class="steps"></div>
+          <div class="graph-wrap" id="graph-wrap" hidden>
+            <div class="steps-head"><h3>Grafik</h3><span class="muted">Geser untuk pindah, scroll untuk zoom</span></div>
+            <canvas id="graph" class="graph"></canvas>
+          </div>
+          <div class="history" id="calc-history"></div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ================= KALKULATOR GRAFIK ================= -->
+    <div id="view-graph" class="view page" hidden data-cat="Alat">
+      <div class="page-head">
+        <a class="back" href="#/">← Semua tool</a>
+        <div class="page-title">
+          <span class="glyph" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M4 3v17h17 M6 17c2.5-9 5-11 7.5-6s4.5 4 6.5-6 M13 20v-2 M4 9h2"/></svg></span>
+          <div>
+            <p class="kicker">Alat</p>
+            <h1>Kalkulator Grafik</h1>
+            <p class="muted">Ketik persamaan, grafiknya langsung tergambar. Huruf yang belum punya nilai bisa dijadikan slider untuk melihat pengaruhnya.</p>
+          </div>
+        </div>
+      </div>
+
+      <p id="gx-status" class="calc-status" hidden></p>
+
+      <div class="gx-grid">
+        <section class="panel gx-panel">
+          <div class="gx-bar">
+            <h2 class="gx-title"><span class="step-dot">f(x)</span> Ekspresi</h2>
+            <div class="gx-bar-actions">
+              <button type="button" id="gx-add" class="link-btn">+ Baris</button>
+              <button type="button" id="gx-clear" class="link-btn">Kosongkan</button>
+            </div>
+          </div>
+          <div id="gx-keys" class="gx-keys" role="group" aria-label="Sisipkan simbol"></div>
+          <ol id="gx-list" class="gx-list"></ol>
+          <div class="examples gx-examples">
+            <h3>Coba contoh</h3>
+            <div class="chip-row" id="gx-examples"></div>
+          </div>
+          <details class="gx-help">
+            <summary>Cara menulis</summary>
+            <dl>
+              <div><dt>y = 2x + 1</dt><dd>Fungsi biasa. Bisa juga cukup <code>x^2</code>.</dd></div>
+              <div><dt>x^2 + y^2 = 25</dt><dd>Persamaan bebas x dan y (lingkaran, elips, dll).</dd></div>
+              <div><dt>y &lt; x^2</dt><dd>Pertidaksamaan, daerahnya diarsir. Pakai &lt;=, &gt;=, ≤, ≥.</dd></div>
+              <div><dt>a = 2</dt><dd>Parameter dengan slider. Tekan ▶ untuk animasi.</dd></div>
+              <div><dt>f(x) = x^3</dt><dd>Fungsi sendiri, lalu pakai di baris lain: <code>y = f(x - 1)</code>.</dd></div>
+              <div><dt>(1, 2), (3, 4)</dt><dd>Titik. Titik <code>(a, b)</code> dari slider bisa diseret.</dd></div>
+              <div><dt>r = 2sin(3θ)</dt><dd>Grafik kutub.</dd></div>
+              <div><dt>(cos(t), sin(t))</dt><dd>Kurva parametrik, rentang t bisa diatur.</dd></div>
+              <div><dt>sqrt(2)·5</dt><dd>Tanpa x atau y, hasil hitungannya muncul langsung.</dd></div>
+            </dl>
+          </details>
+        </section>
+
+        <section class="gx-stage" aria-label="Bidang grafik">
+          <canvas id="gx-canvas" role="img" aria-label="Grafik dari ekspresi yang ditulis"></canvas>
+          <div class="gx-zoom">
+            <button type="button" id="gx-in" aria-label="Perbesar">+</button>
+            <button type="button" id="gx-out" aria-label="Perkecil">−</button>
+            <button type="button" id="gx-home" aria-label="Kembali ke tampilan awal"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 11l8-7 8 7 M6 9.5V20h12V9.5"/></svg></button>
+            <button type="button" id="gx-png" aria-label="Unduh grafik sebagai PNG" class="gx-png">PNG</button>
+          </div>
+          <p class="gx-hint"><span class="gx-hint-wide">Seret untuk geser · scroll / cubit untuk zoom · klik kurva untuk akar, puncak &amp; titik potong</span><span class="gx-hint-narrow">Seret · cubit untuk zoom · ketuk kurva</span></p>
+        </section>
+      </div>
+    </div>
+
+    <!-- ================= KOMPRES FOTO KE UKURAN ================= -->
+    <div id="view-photo" class="view page" hidden data-cat="Alat">
+      <div class="page-head">
+        <a class="back" href="#/">← Semua tool</a>
+        <div class="page-title">
+          <span class="glyph" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M3 6h12v12H3z M3 15l4-4 3 3 2-2 3 3 M18 3v18 M15.5 7.5L18 10l2.5-2.5 M15.5 16.5L18 14l2.5 2.5"/></svg></span>
+          <div>
+            <p class="kicker">Alat</p>
+            <h1>Kompres Foto ke Ukuran</h1>
+            <p class="muted">Untuk formulir yang membatasi ukuran file (CPNS, PPDB, beasiswa). Semua diproses di browser ini, foto tidak dikirim ke mana pun.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-grid">
+        <section class="panel">
+          <header class="panel-head">
+            <h2><span class="step-dot">01</span> Foto asli</h2>
+            <button class="link-btn" id="ph-change" hidden>Ganti foto</button>
+          </header>
+          <label id="ph-drop" class="drop big" tabindex="0">
+            <input id="ph-file" type="file" accept=".jpg,.jpeg,.png,.webp,.bmp,image/jpeg,image/png,image/webp,image/bmp" hidden>
+            <span class="drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"><path d="M12 16V4 M6.5 9.5L12 4l5.5 5.5 M4 20h16"/></svg></span>
+            <span class="drop-title">Seret foto ke sini atau klik untuk pilih</span>
+            <span class="drop-meta">JPG, PNG, WEBP, BMP</span>
+          </label>
+          <div id="ph-in" class="pv-image" hidden><img id="ph-in-img" alt="Foto asli"></div>
+          <div id="ph-in-meta" class="file-meta" hidden></div>
+
+          <div class="settings">
+            <h3 class="settings-title"><span class="step-dot">02</span> Target</h3>
+            <div class="field">
+              <span>Ukuran maksimal</span>
+              <div class="seg" id="ph-targets" role="radiogroup" aria-label="Ukuran maksimal"></div>
+            </div>
+            <div class="params ph-params">
+              <label class="field" id="ph-custom-wrap" hidden><span>Ukuran kustom (KB)</span><input id="ph-custom" type="number" min="10" step="10" value="300" inputmode="numeric"></label>
+              <label class="field"><span>Format hasil</span><select id="ph-type"></select></label>
+              <label class="field"><span>Sisi terpanjang maksimal</span>
+                <select id="ph-maxdim">
+                  <option value="0">Ukuran asli</option>
+                  <option value="2560">2560 px</option>
+                  <option value="1920">1920 px</option>
+                  <option value="1280" selected>1280 px</option>
+                  <option value="800">800 px</option>
+                </select>
+              </label>
+            </div>
+          </div>
+          <button id="ph-go" class="primary wide" disabled>Kompres foto</button>
+          <div id="ph-msg" class="msg" hidden></div>
+        </section>
+
+        <section class="panel">
+          <header class="panel-head"><h2><span class="step-dot">03</span> Hasil</h2></header>
+          <div id="ph-empty" class="out-empty">
+            <div class="orbit" aria-hidden="true"><span></span></div>
+            <b>Hasil akan muncul di sini</b>
+            <span class="muted">Geser pembanding untuk melihat perbedaan sebelum dan sesudah dikompres.</span>
+          </div>
+          <div id="ph-out" hidden>
+            <div class="compare" id="ph-compare">
+              <img id="ph-after" alt="Sesudah dikompres">
+              <div class="compare-before" id="ph-before-wrap"><img id="ph-before" alt="Sebelum dikompres"></div>
+              <span class="compare-tag left">Asli</span><span class="compare-tag right">Hasil</span>
+              <div class="compare-line" aria-hidden="true"></div>
+              <input type="range" class="compare-range" id="ph-range" min="0" max="100" value="50" aria-label="Geser pembanding sebelum dan sesudah">
+            </div>
+            <div id="ph-out-meta" class="file-meta"></div>
+            <div class="out-actions">
+              <a id="ph-download" class="download">Unduh</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ================= QR CODE ================= -->
+    <div id="view-qr" class="view page" hidden data-cat="Alat">
+      <div class="page-head">
+        <a class="back" href="#/">← Semua tool</a>
+        <div class="page-title">
+          <span class="glyph" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M6 6h1v1H6z M17 6h1v1h-1z M6 17h1v1H6z M14 14h3v3h-3z M18 18h3v3h-3z M14 20h1 M20 14v1"/></svg></span>
+          <div>
+            <p class="kicker">Alat</p>
+            <h1>Buat QR Code</h1>
+            <p class="muted">Ketik isinya, QR langsung jadi. Cocok untuk link, nomor WhatsApp, atau berbagi WiFi tanpa menyebut kata sandi.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="page-grid">
+        <section class="panel">
+          <header class="panel-head"><h2><span class="step-dot">01</span> Isi QR</h2></header>
+          <div class="seg" id="qr-kinds" role="tablist" aria-label="Jenis isi"></div>
+
+          <div class="qr-form" data-kind="text">
+            <label class="field"><span>Teks atau link</span><textarea id="qr-text" rows="4" placeholder="https://contoh.com atau tulisan apa saja"></textarea></label>
+          </div>
+          <div class="qr-form" data-kind="wa" hidden>
+            <label class="field"><span>Nomor WhatsApp</span><input id="qr-wa-num" type="tel" inputmode="tel" placeholder="0812 3456 7890"></label>
+            <label class="field"><span>Pesan pembuka (opsional)</span><textarea id="qr-wa-msg" rows="3" placeholder="Halo, saya mau tanya…"></textarea></label>
+          </div>
+          <div class="qr-form" data-kind="wifi" hidden>
+            <div class="params">
+              <label class="field"><span>Nama WiFi (SSID)</span><input id="qr-ssid" type="text" autocomplete="off"></label>
+              <label class="field"><span>Keamanan</span>
+                <select id="qr-sec"><option value="WPA" selected>WPA/WPA2/WPA3</option><option value="WEP">WEP</option><option value="nopass">Tanpa kata sandi</option></select>
+              </label>
+            </div>
+            <label class="field"><span>Kata sandi WiFi</span><input id="qr-pass" type="text" autocomplete="off" spellcheck="false"></label>
+          </div>
+
+          <div class="settings">
+            <h3 class="settings-title"><span class="step-dot">02</span> Tampilan</h3>
+            <div class="params">
+              <label class="field"><span>Ukuran PNG</span>
+                <select id="qr-size"><option value="256">256 px</option><option value="512" selected>512 px</option><option value="1024">1024 px</option><option value="2048">2048 px (cetak)</option></select>
+              </label>
+              <label class="field"><span>Ketahanan rusak</span>
+                <select id="qr-ecc"><option value="L">Rendah (7%)</option><option value="M" selected>Sedang (15%)</option><option value="Q">Tinggi (25%)</option><option value="H">Maksimal (30%)</option></select>
+              </label>
+              <label class="field"><span>Warna QR</span><input id="qr-fg" type="color" value="#171614"></label>
+              <label class="field"><span>Warna latar</span><input id="qr-bg" type="color" value="#ffffff"></label>
+            </div>
+          </div>
+          <div id="qr-msg" class="msg" hidden></div>
+        </section>
+
+        <section class="panel">
+          <header class="panel-head"><h2><span class="step-dot">03</span> Hasil</h2></header>
+          <div id="qr-empty" class="out-empty">
+            <div class="orbit" aria-hidden="true"><span></span></div>
+            <b>QR akan muncul di sini</b>
+            <span class="muted">Mulai ketik di sebelah kiri. QR diperbarui otomatis.</span>
+          </div>
+          <div id="qr-out" hidden>
+            <div class="qr-canvas" id="qr-svg"></div>
+            <p class="qr-payload" id="qr-payload"></p>
+            <div class="out-actions">
+              <button id="qr-png" class="download">Unduh PNG</button>
+              <button id="qr-svg-dl" class="ghost">Unduh SVG</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <nav class="dock" id="dock" aria-label="Filter kategori"></nav>
+
+  <!-- Seret file ke mana saja -->
+  <div id="dropzone" class="dropzone" hidden>
+    <div class="dz-inner">
+      <div class="dz-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"><path d="M12 3v13 M6.5 10.5L12 16l5.5-5.5 M4 20h16"/></svg></div>
+      <div class="dz-title">Lepaskan file di sini</div>
+      <div class="dz-sub" id="dz-sub">Kami pilihkan tool yang cocok</div>
+    </div>
+  </div>
+
+  <!-- Pilihan tool jika file cocok dengan beberapa tool -->
+  <div id="picker" class="overlay" hidden>
+    <section class="window" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+      <header class="win-bar">
+        <span id="picker-title" class="win-title">Mau diapakan file ini?</span>
+        <button class="dot" id="picker-close" aria-label="Tutup"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="win-body">
+        <p id="picker-desc" class="win-desc"></p>
+        <div id="picker-list" class="picker-list"></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="player.js"></script>
+  <script src="calc.js"></script>
+  <script src="tools-client.js"></script>
+  <script src="graph.js"></script>
+  <script src="app.js"></script>
+  <script type="module" src="bg.js"></script>
+  <script type="module" src="stage.js"></script>
+</body>
+</html>
